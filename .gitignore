@@ -1,0 +1,15 @@
+node_modules/
+dist/
+/worker.js
+src/generated/
+.wrangler/
+.dev.vars*
+!.dev.vars.example
+.env*
+!.env.example
+*.sqlite*
+artifacts/
+*.log
+
+backup/
+.idea/

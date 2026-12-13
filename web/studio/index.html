@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>审批台 · 模板与流程</title>
+    <style>
+      /* STYLES */
+    </style>
+  </head>
+  <body>
+    <header>
+      <a class="brand" href="/admin"><span class="brand-mark">✓</span>审批台</a>
+      <nav>
+        <button data-tab="templates" class="nav active">模板设计</button
+        ><button data-tab="requests" class="nav">串行审批</button><a href="/">历史记录</a>
+      </nav>
+      <div class="header-actions">
+        <span class="muted">管理员工作台</span
+        ><button id="logout" class="quiet" hidden>退出</button>
+      </div>
+    </header>
+    <main id="login" class="login">
+      <div>
+        <p class="eyebrow">从申请到开通</p>
+        <h1>把审批规则，<br />交给清晰的流程。</h1>
+        <p class="muted">编排表单、指定审批顺序，发布可供网站调用的申请接口。</p>
+        <div class="sample-flow">
+          <span>网站申请</span><i>→</i><span>负责人</span><i>→</i><span>管理员</span><i>→</i
+          ><span>开通权限</span>
+        </div>
+      </div>
+      <form id="login-form" class="login-box">
+        <h2>进入管理员工作台</h2>
+        <label>管理员密钥<input id="admin-key" type="password" autocomplete="off" required /></label
+        ><button class="primary">登录工作台</button>
+        <p id="login-error" class="error" role="alert"></p>
+        <small class="muted">凭证仅保存在当前页面内存中。</small>
+      </form>
+    </main>
+    <main id="app" hidden>
+      <section id="templates-view">
+        <div class="page-heading">
+          <div>
+            <h1>模板设计</h1>
+            <p class="muted">拖入字段，排好审批人，再发布给业务网站。</p>
+          </div>
+          <div class="actions">
+            <button id="setup-demo" class="secondary">准备 AI 申请示例</button
+            ><button id="new-template" class="primary">新建模板</button>
+          </div>
+        </div>
+        <div class="template-picker">
+          <label
+            >当前模板<select id="template-select">
+              <option value="">新模板</option>
+            </select></label
+          ><span id="template-version" class="pill">未发布</span
+          ><span id="dirty" class="muted"></span>
+        </div>
+        <div class="designer">
+          <aside class="panel toolbox">
+            <h2>表单组件</h2>
+            <p class="muted small">点击添加，或拖到画布。</p>
+            <div id="components" class="components"></div>
+            <div class="hint">账号编号和申请人姓名由调用网站提供，无需添加到表单。</div>
+            <h2>发布设置</h2>
+            <label
+              >模板名称<input id="template-name" maxlength="100" value="AI 功能权限申请" /></label
+            ><label>接口路径<input id="template-slug" maxlength="50" value="ai-access" /></label
+            ><label
+              >审批方式<select id="template-mode">
+                <option value="mock">模拟审批 · 用于联调</option>
+                <option value="feishu">飞书卡片审批</option>
+              </select></label
+            >
+            <p id="mode-note" class="hint">模拟操作仅对管理员开放，不会发送飞书消息。</p>
+          </aside>
+          <section class="canvas panel">
+            <div class="section-heading">
+              <h2>申请表单</h2>
+              <span class="muted small">拖动调整顺序</span>
+            </div>
+            <div class="identity">
+              <span class="avatar">林</span>
+              <div>林小雨<span class="muted small">申请账号由网站自动传入</span></div>
+              <span class="pill">账号信息</span>
+            </div>
+            <div id="field-canvas" class="field-canvas" aria-label="表单设计画布"></div>
+            <div class="drop-hint">将组件拖到这里，或点击左侧组件添加字段</div>
+            <div class="canvas-footer">申请信息提交后，按下方顺序逐一审批。</div>
+            <div class="section-heading">
+              <h2>审批顺序</h2>
+              <button id="add-approver" class="quiet">＋ 添加审批人</button>
+            </div>
+            <p class="muted small">全部同意才通过；任意一人驳回即结束。</p>
+            <div id="approver-list" class="approver-list"></div>
+            <details id="contact-picker">
+              <summary>从飞书部门选择审批人</summary>
+              <div class="inline">
+                <input
+                  id="department-id"
+                  aria-label="部门编号"
+                  placeholder="部门编号，默认 0"
+                /><button id="load-contacts" class="secondary">读取人员</button>
+              </div>
+              <p id="contact-error" class="small error"></p>
+              <div id="contact-results"></div>
+              <button id="more-contacts" class="quiet" hidden>加载更多人员</button>
+            </details>
+          </section>
+          <aside class="panel properties">
+            <h2>字段属性</h2>
+            <div id="field-properties">
+              <p class="muted">选择画布里的字段，编辑名称、类型和必填规则。</p>
+            </div>
+            <div class="divider"></div>
+            <h2>结果通知</h2>
+            <label
+              >通知地址<input
+                id="callback-url"
+                type="url"
+                placeholder="https://你的网站/api/approval-result" /></label
+            ><label
+              >通知签名密钥<input
+                id="callback-secret"
+                type="password"
+                autocomplete="new-password"
+                placeholder="首次配置时填写"
+            /></label>
+            <p class="hint">审批结束后，通知原网站为对应账号开通权限。已配置的密钥留空可保留。</p>
+            <div class="save-actions">
+              <button id="save-draft" class="secondary">保存草稿</button
+              ><button id="publish" class="primary">发布模板</button>
+            </div>
+            <p id="save-status" role="status" class="small"></p>
+            <button id="show-integration" class="quiet" hidden>查看调用方式</button>
+          </aside>
+        </div>
+        <section id="integration" class="panel integration" hidden>
+          <div class="section-heading">
+            <h2>网站接入</h2>
+            <button id="hide-integration" class="quiet">收起</button>
+          </div>
+          <p class="muted">以下凭证仅供网站后端使用。只能提交、查询此模板的申请。</p>
+          <label>申请接口<input id="integration-url" readonly /></label
+          ><label
+            >调用凭证
+            <div class="inline">
+              <input id="integration-key" type="password" readonly /><button
+                id="toggle-key"
+                class="secondary"
+              >
+                显示</button
+              ><button id="copy-key" class="secondary">复制</button>
+            </div></label
+          ><label
+            >提交示例
+            <pre id="integration-example"></pre>
+          </label>
+          <div class="actions">
+            <button id="rotate-key" class="secondary">更换调用凭证</button
+            ><span class="small muted">更换后，旧凭证立即失效。</span>
+          </div>
+        </section>
+      </section>
+      <section id="requests-view" hidden>
+        <div class="page-heading">
+          <div>
+            <h1>串行审批</h1>
+            <p class="muted">查看每个环节，以及审批结果是否送达申请网站。</p>
+          </div>
+          <button id="refresh-requests" class="secondary">刷新记录</button>
+        </div>
+        <div class="request-tools">
+          <select id="request-status" aria-label="审批状态">
+            <option value="">全部状态</option>
+            <option value="pending">审批中</option>
+            <option value="approved">已通过</option>
+            <option value="rejected">已驳回</option></select
+          ><input
+            id="request-query"
+            placeholder="搜索申请人、模板路径或单号"
+            aria-label="搜索申请"
+          /><button id="search-requests" class="secondary">搜索</button>
+        </div>
+        <div class="request-workspace">
+          <section class="panel request-table">
+            <div id="request-list"></div>
+            <div class="pagination">
+              <button id="prev-page" class="quiet">上一页</button
+              ><span id="page-info" class="muted"></span
+              ><button id="next-page" class="quiet">下一页</button>
+            </div>
+          </section>
+          <aside id="request-detail" class="panel request-detail">
+            <h2>审批详情</h2>
+            <p class="muted">选择申请，查看完整流程。</p>
+          </aside>
+        </div>
+      </section>
+      <footer>
+        <span>审批台 · 模板、流程与记录</span
+        ><a
+          id="demo-link"
+          href="https://ai-access-demo.2648740368-855.workers.dev/"
+          target="_blank"
+          rel="noopener"
+          >打开模拟 AI 网站 ↗</a
+        >
+      </footer>
+    </main>
+    <div id="toast" class="toast" role="status" hidden></div>
+    <script>
+      /* SCRIPT */
+    </script>
+  </body>
+</html>

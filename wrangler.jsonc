@@ -1,0 +1,19 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "feishu-approval",
+  "main": "worker.js",
+  "compatibility_date": "2026-10-22",
+  "build": { "command": "npm run build" },
+  "keep_vars": true,
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "feishu-approval-db",
+      "database_id": "950e3541-8397-4e31-9379-d6e4b2f5798a",
+      "migrations_dir": "migrations",
+    },
+  ],
+  "vars": { "DEMO_URL": "https://ai-access-demo.2648740368-855.workers.dev" },
+  "triggers": { "crons": ["*/5 * * * *"] },
+  "observability": { "enabled": true },
+}

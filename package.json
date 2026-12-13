@@ -1,0 +1,22 @@
+{
+  "name": "feishu-approval-system",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "test": "npm run build && node --test test.mjs tests/*.test.mjs",
+    "preview": "npm run build && node scripts/dev.mjs",
+    "dev": "npm run build && node scripts/dev.mjs",
+    "deploy": "npm run build && wrangler deploy --keep-vars",
+    "deploy:demo": "npm run build && wrangler deploy --config workers/demo/wrangler.jsonc --keep-vars",
+    "format": "prettier --write src web scripts tests migrations *.mjs *.json *.jsonc"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2",
+    "prettier": "^3.9.10",
+    "wrangler": "^4.152.0"
+  },
+  "overrides": {
+    "undici": "^7.30.1"
+  }
+}

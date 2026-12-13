@@ -1,0 +1,19 @@
+{
+  "$schema": "../../node_modules/wrangler/config-schema.json",
+  "name": "ai-access-demo",
+  "main": "../../dist/demo-worker.js",
+  "compatibility_date": "2026-10-22",
+  "keep_vars": true,
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "feishu-approval-db",
+      "database_id": "950e3541-8397-4e31-9379-d6e4b2f5798a"
+    }
+  ],
+  "vars": {
+    "APPROVAL_URL": "https://approval.chenmilin.xyz",
+    "TEMPLATE_SLUG": "ai-access"
+  },
+  "observability": { "enabled": true }
+}

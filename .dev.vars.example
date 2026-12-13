@@ -1,0 +1,5 @@
+ADMIN_API_KEY=local-preview-key
+APP_CRYPTO_KEY=replace-with-random-secret
+DEMO_CALLBACK_SECRET=replace-with-random-callback-secret
+DEMO_URL=https://ai-access-demo.2648740368-855.workers.dev
+# Existing production Feishu secrets stay in Cloudflare; do not commit them.

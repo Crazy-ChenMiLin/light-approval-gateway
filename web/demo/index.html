@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>知行 AI · 权限申请联调</title>
+    <style>
+      /* STYLES */
+    </style>
+  </head>
+  <body>
+    <header>
+      <a class="brand" href="/">知行 <b>AI</b></a
+      ><span class="test-tag">模拟网站 · 不产生费用</span
+      ><span id="account-label" class="account">未开启测试会话</span>
+    </header>
+    <main>
+      <div class="intro">
+        <p class="eyebrow">你的 AI 工作空间</p>
+        <h1>需要的能力，<br />通过一次申请开启。</h1>
+        <p class="muted">网站自动携带账号信息。负责人依次审批后，功能在这里开放。</p>
+      </div>
+      <section id="login" class="login-box">
+        <h2>开启联调</h2>
+        <p class="muted">使用审批台的管理员密钥，创建一个独立测试账号。</p>
+        <form id="login-form">
+          <label for="admin-key">管理员密钥</label>
+          <div class="inline">
+            <input id="admin-key" type="password" required autocomplete="off" /><button
+              class="primary"
+            >
+              开启测试会话
+            </button>
+          </div>
+          <p id="login-error" role="alert" class="error"></p>
+        </form>
+        <small>仅用于验证流程，测试账号由网站自动生成。</small>
+      </section>
+      <section id="workspace" hidden>
+        <div id="identity" class="identity"></div>
+        <div class="layout">
+          <section class="application">
+            <div class="section-title">
+              <h2>申请 AI 功能权限</h2>
+              <span>网站提交</span>
+            </div>
+            <p class="muted small">选择功能并说明用途，账号信息会自动附在申请中。</p>
+            <form id="apply-form">
+              <div id="form-fields"></div>
+              <button id="apply-button" class="primary">提交权限申请</button>
+              <p id="apply-error" class="error" role="alert"></p>
+            </form>
+            <div id="progress" class="progress" hidden></div>
+          </section>
+          <aside class="abilities">
+            <h2>我的功能</h2>
+            <div id="permission-list"></div>
+            <div id="use-result" class="result" role="status" hidden></div>
+            <a id="admin-link" target="_blank" rel="noopener">打开审批台处理测试申请 ↗</a>
+            <p class="muted small note">
+              模拟审批在管理员工作台进行。此页面只负责申请、接收结果和验证权限。
+            </p>
+          </aside>
+        </div>
+        <div class="recent">
+          <h2>最近申请</h2>
+          <div id="recent-list"></div>
+        </div>
+      </section>
+      <footer>知行 AI · 审批接口联调示例<span>网站账号 → 串行审批 → 权限开通</span></footer>
+    </main>
+    <div id="toast" role="status" hidden></div>
+    <script>
+      /* SCRIPT */
+    </script>
+  </body>
+</html>

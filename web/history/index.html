@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="color-scheme" content="light" />
+    <title>审批台 · 飞书审批工作台</title>
+    <style>
+      /* STYLES */
+    </style>
+  </head>
+  <body>
+    <svg hidden aria-hidden="true">
+      <symbol id="i-check" viewBox="0 0 24 24"><path d="m6 12 4 4 8-9" /></symbol>
+      <symbol id="i-search" viewBox="0 0 24 24">
+        <circle cx="10.5" cy="10.5" r="6.5" />
+        <path d="m16 16 5 5" />
+      </symbol>
+      <symbol id="i-refresh" viewBox="0 0 24 24">
+        <path d="M20 7v5h-5M4 17v-5h5" />
+        <path d="M5.2 8a7.5 7.5 0 0 1 12.3-3L20 8M4 16l2.5 3A7.5 7.5 0 0 0 19 16" />
+      </symbol>
+      <symbol id="i-file" viewBox="0 0 24 24">
+        <path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z" />
+        <path d="M14 3v6h6M8 13h8M8 17h5" />
+      </symbol>
+      <symbol id="i-copy" viewBox="0 0 24 24">
+        <rect x="8" y="8" width="12" height="13" rx="2" />
+        <path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3" />
+      </symbol>
+      <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14m-5-5 5 5-5 5" /></symbol>
+    </svg>
+    <header class="topbar">
+      <div class="brand">
+        <span class="mark"
+          ><svg class="icon"><use href="#i-check" /></svg></span
+        >审批台<small>飞书审批工作台</small>
+      </div>
+      <div class="top-actions">
+        <a href="/admin">模板与串行审批</a><span id="service" class="service">管理员工作台</span
+        ><button id="logout" class="quiet" hidden>退出</button>
+      </div>
+    </header>
+    <main id="login" class="login-layout">
+      <section class="login-story">
+        <span class="sub">飞书审批</span>
+        <h1>查看记录，<br />掌握每一步进度。</h1>
+        <p>从申请提交到审批完成，集中查看处理状态与操作记录。</p>
+        <ol class="stages">
+          <li><span class="stage-number">1</span><span class="stage-label">提交申请</span></li>
+          <li><span class="stage-number">2</span><span class="stage-label">飞书卡片送达</span></li>
+          <li><span class="stage-number">3</span><span class="stage-label">审批结果留存</span></li>
+        </ol>
+      </section>
+      <form id="login-form" class="login-form">
+        <h2>进入工作台</h2>
+        <p class="sub">使用现有管理员密钥验证身份。</p>
+        <label for="admin-key">管理员密钥</label
+        ><input
+          id="admin-key"
+          type="password"
+          autocomplete="off"
+          placeholder="输入 ADMIN_API_KEY"
+          required
+          spellcheck="false"
+        /><button id="login-button" class="primary" type="submit">验证并进入</button>
+        <p id="login-error" class="login-error" role="alert"></p>
+        <p class="login-info">
+          密钥仅在当前页面内存中使用，退出或关闭页面后清除。审批操作继续在飞书中完成。
+        </p>
+      </form>
+    </main>
+    <main id="app" class="shell" hidden>
+      <div class="page-head">
+        <div>
+          <h1>审批工作台</h1>
+          <p class="sub">查看申请、追踪进度，让每一次处理都有记录。</p>
+        </div>
+        <div class="refresh-tools">
+          <label class="check"
+            ><input id="auto-refresh" type="checkbox" checked />每 30 秒刷新</label
+          ><button class="secondary" id="refresh">
+            <svg class="icon"><use href="#i-refresh" /></svg>刷新记录
+          </button>
+        </div>
+      </div>
+      <ul class="totals" aria-label="审批统计">
+        <li><span>全部审批</span><strong id="count-total">—</strong></li>
+        <li class="pending"><span>待审批</span><strong id="count-pending">—</strong></li>
+        <li><span>已通过</span><strong id="count-approved">—</strong></li>
+        <li><span>已驳回</span><strong id="count-rejected">—</strong></li>
+        <li class="failed"><span>送达失败</span><strong id="count-delivery_failed">—</strong></li>
+      </ul>
+      <div id="load-error" class="error-box" role="alert" hidden></div>
+      <div class="workspace">
+        <section class="records" aria-label="审批记录与操作日志">
+          <div class="view-tabs" role="tablist" aria-label="查看内容">
+            <button
+              class="view-tab"
+              id="records-tab"
+              role="tab"
+              aria-selected="true"
+              aria-controls="record-panel"
+              data-view="approvals"
+            >
+              审批记录</button
+            ><button
+              class="view-tab"
+              id="events-tab"
+              role="tab"
+              aria-selected="false"
+              aria-controls="record-panel"
+              data-view="events"
+            >
+              操作日志</button
+            ><span class="live-label" id="last-updated" aria-live="polite">等待更新</span>
+          </div>
+          <div class="filters">
+            <div class="status-filters" role="group" aria-label="按审批状态筛选">
+              <button class="filter" data-status="" aria-pressed="true">全部</button
+              ><button class="filter" data-status="pending" aria-pressed="false">待审批</button
+              ><button class="filter" data-status="approved" aria-pressed="false">已通过</button
+              ><button class="filter" data-status="rejected" aria-pressed="false">已驳回</button
+              ><button class="filter" data-status="delivery_failed" aria-pressed="false">
+                送达失败
+              </button>
+            </div>
+            <form id="search-form" class="search" role="search">
+              <svg class="icon"><use href="#i-search" /></svg
+              ><input
+                id="search"
+                aria-label="搜索审批标题、申请人或单号"
+                placeholder="搜索标题、申请人或单号"
+                maxlength="100"
+                type="search"
+              />
+            </form>
+          </div>
+          <div id="record-panel" role="tabpanel" aria-labelledby="records-tab">
+            <div class="table-wrap" id="table-region">
+              <div class="empty">正在读取审批记录…</div>
+            </div>
+          </div>
+          <div class="pager">
+            <span id="result-count">—</span>
+            <div class="pages">
+              <button id="prev" aria-label="上一页" disabled>上一页</button
+              ><span id="page-number">1 / 1</span
+              ><button id="next" aria-label="下一页" disabled>下一页</button>
+            </div>
+          </div>
+        </section>
+        <aside id="detail" class="detail" aria-label="审批详情">
+          <div class="detail-heading">审批详情</div>
+          <div class="detail-placeholder">
+            <svg class="icon"><use href="#i-file" /></svg>选择一条审批<br />查看详细信息和处理时间线
+          </div>
+        </aside>
+      </div>
+      <footer class="footer">
+        <span>飞书审批 · 记录与追踪</span
+        ><span>审批操作在飞书中完成；详细事件日志从面板上线后开始记录。</span>
+      </footer>
+    </main>
+    <div class="toast" id="toast" role="status" hidden></div>
+    <script>
+      /* SCRIPT */
+    </script>
+  </body>
+</html>
